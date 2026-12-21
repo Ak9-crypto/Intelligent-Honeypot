@@ -1,0 +1,345 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Intelligent Honeypot Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #0b1120;
+            color: #e5e7eb;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            color: #38bdf8;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            margin-bottom: 30px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            background: #172033;
+            border: 1px solid #263449;
+            border-radius: 12px;
+            padding: 22px;
+        }
+
+        .card h3 {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .number {
+            font-size: 30px;
+            font-weight: bold;
+            color: #38bdf8;
+        }
+
+        section {
+            margin-top: 30px;
+            background: #172033;
+            border: 1px solid #263449;
+            border-radius: 12px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        h2 {
+            color: #38bdf8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #334155;
+            text-align: left;
+        }
+
+        th {
+            color: #38bdf8;
+        }
+
+        .low {
+            color: #4ade80;
+        }
+
+        .medium {
+            color: #facc15;
+        }
+
+        .high {
+            color: #fb923c;
+        }
+
+        .critical {
+            color: #f87171;
+        }
+
+        .recommendation-card {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-left: 4px solid #38bdf8;
+            border-radius: 9px;
+            padding: 18px;
+            margin-bottom: 15px;
+        }
+
+        .recommendation-card h3 {
+            margin-top: 0;
+            color: #e2e8f0;
+        }
+
+        .recommendation-card p {
+            color: #cbd5e1;
+            line-height: 1.6;
+        }
+
+        .priority {
+            font-weight: bold;
+        }
+
+        .empty-message {
+            color: #94a3b8;
+        }
+
+        footer {
+            margin-top: 30px;
+            color: #64748b;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 14px;
+            }
+
+            section {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Intelligent Honeypot</h1>
+
+    <p class="subtitle">
+        Security Monitoring and Attack Pattern Analysis System
+    </p>
+
+    <!-- Dashboard Statistics -->
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Events</h3>
+            <div class="number">
+                {{ data.total_events }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Failed Logins</h3>
+            <div class="number">
+                {{ data.activity_counts.get('Failed Login', 0) }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Successful Logins</h3>
+            <div class="number">
+                {{ data.activity_counts.get('Successful Login', 0) }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Command Executions</h3>
+            <div class="number">
+                {{ data.activity_counts.get('Command Input', 0) }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Stored Patterns</h3>
+            <div class="number">
+                {{ data.patterns|length }}
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Risk Overview -->
+
+    <section>
+
+        <h2>Risk Overview</h2>
+
+        {% for level in ['Low', 'Medium', 'High', 'Critical'] %}
+
+            <p>
+                <strong class="{{ level|lower }}">
+                    {{ level }}
+                </strong>:
+                {{ data.risk_counts.get(level, 0) }} events
+            </p>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- Defensive Recommendations -->
+
+    <section>
+
+        <h2>Defensive Recommendations</h2>
+
+        {% if data.recommendations %}
+
+            {% for item in data.recommendations %}
+
+                <div class="recommendation-card">
+
+                    <h3>
+                        {{ item.activity }}
+                        — Event #{{ item.id }}
+                    </h3>
+
+                    <p>
+                        <strong>Source IP:</strong>
+                        {{ item.source_ip or 'Unknown' }}
+                    </p>
+
+                    <p>
+                        <strong>Priority:</strong>
+
+                        <span class="priority {{ item.recommendation_priority|lower }}">
+                            {{ item.recommendation_priority or 'Not assigned' }}
+                        </span>
+                    </p>
+
+                    <p>
+                        <strong>Suggested Action:</strong>
+                        {{ item.recommended_action or 'Not available' }}
+                    </p>
+
+                    <p>
+                        <strong>Recommendation:</strong>
+                        {{ item.recommendation }}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="empty-message">
+                No defensive recommendations are available yet.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- Recent Security Events -->
+
+    <section>
+
+        <h2>Recent Security Events</h2>
+
+        <table>
+
+            <tr>
+                <th>ID</th>
+                <th>Source IP</th>
+                <th>Activity</th>
+                <th>Risk Score</th>
+                <th>Risk Level</th>
+            </tr>
+
+            {% for event in data.recent_events %}
+
+            <tr>
+                <td>{{ event.id }}</td>
+                <td>{{ event.source_ip }}</td>
+                <td>{{ event.activity }}</td>
+                <td>{{ event.risk_score }}</td>
+                <td class="{{ event.risk_level|lower }}">
+                    {{ event.risk_level }}
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </section>
+
+
+    <!-- Attack Pattern Memory -->
+
+    <section>
+
+        <h2>Attack Pattern Memory</h2>
+
+        <table>
+
+            <tr>
+                <th>Source IP</th>
+                <th>Activity</th>
+                <th>Occurrences</th>
+                <th>Status</th>
+            </tr>
+
+            {% for pattern in data.patterns %}
+
+            <tr>
+                <td>{{ pattern.source_ip }}</td>
+                <td>{{ pattern.activity }}</td>
+                <td>{{ pattern.count }}</td>
+                <td>{{ pattern.status }}</td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </section>
+
+
+    <footer>
+        Intelligent Honeypot | Academic FYP Prototype
+        <br>
+        Defensive recommendations are rule-based suggestions.
+    </footer>
+
+</body>
+</html>

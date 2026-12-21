@@ -1,0 +1,33 @@
+
+{
+    "Failed Login": {
+        "recommendation": "Apply login rate limiting and monitor repeated authentication failures.",
+        "action": "Monitor authentication attempts",
+        "priority": "Medium"
+    },
+    "Successful Login": {
+        "recommendation": "Review the login session and investigate unexpected authentication success.",
+        "action": "Review authentication activity",
+        "priority": "High"
+    },
+    "Command Input": {
+        "recommendation": "Inspect the submitted commands and review the affected honeypot session.",
+        "action": "Analyze command activity",
+        "priority": "High"
+    },
+    "New Connection": {
+        "recommendation": "Record the source IP and monitor subsequent session activity.",
+        "action": "Monitor connection",
+        "priority": "Low"
+    },
+    "Session Closed": {
+        "recommendation": "Retain the session record for future pattern analysis.",
+        "action": "Preserve session record",
+        "priority": "Low"
+    },
+    "Unknown Activity": {
+        "recommendation": "Review the unrecognized event and update classification rules if necessary.",
+        "action": "Investigate unknown event",
+        "priority": "Low"
+    }
+}

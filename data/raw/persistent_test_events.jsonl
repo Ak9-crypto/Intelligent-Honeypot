@@ -1,0 +1,3 @@
+
+{"eventid":"cowrie.login.failed","timestamp":"2026-12-16T14:00:00Z","src_ip":"192.0.2.10","session":"persistent-test-001","username":"admin","password":"REDACTED"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-16T14:01:00Z","src_ip":"192.0.2.10","session":"persistent-test-002","username":"root","input":"whoami"}
